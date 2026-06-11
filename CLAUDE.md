@@ -4,9 +4,9 @@ Plataforma que conecta anunciantes con conductores de Uber/InDriver que llevan p
 
 ## Stack tecnológico ($0)
 - **App móvil**: React Native + Expo (iOS y Android)
-- **Backend**: Node.js + Express desplegado en Fly.io
+- **Backend**: Node.js + Express desplegado en Render (free tier)
 - **Base de datos**: PostgreSQL via Supabase (free tier)
-- **Mapas / GPS**: Mapbox (50k cargas gratis/mes)
+- **Mapas / GPS**: Leaflet.js + OpenStreetMap (gratis, sin API key) + expo-location para GPS nativo
 - **Notificaciones**: Firebase Cloud Messaging
 - **Panel web admin**: React.js + TailwindCSS desplegado en Vercel
 - **Analytics**: PostHog (free tier)
@@ -54,7 +54,8 @@ Aplica automáticamente según el contexto:
 
 ## Reglas de desarrollo
 - No agregar dependencias de pago innecesarias — mantener stack $0
-- No usar Google Maps (requiere tarjeta); usar Mapbox
-- No usar Railway (cobra); usar Fly.io para backend
+- No usar Google Maps (requiere tarjeta); no usar Mapbox (requiere tarjeta); usar Leaflet + OpenStreetMap
+- No usar Railway (cobra); no usar Fly.io (pide tarjeta en cuentas nuevas); usar Render para backend
+- Render free tier duerme tras 15 min — mantener activo con UptimeRobot (ping gratuito cada 5 min)
 - Todo el código nuevo debe funcionar en el tier gratuito de cada servicio
 - Preferir librerías con licencia MIT o Apache 2.0
