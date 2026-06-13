@@ -6,6 +6,26 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 const router = Router();
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
+// GET /api/pagos — historial de pagos del anunciante
+router.get('/', requireAuth, requireRole('anunciante'), async (req, res) => {
+  const { data: anunciante } = await supabase
+    .from('anunciantes')
+    .select('id')
+    .eq('user_id', req.user.id)
+    .single();
+
+  if (!anunciante) return res.status(404).json({ error: 'Perfil de anunciante no encontrado' });
+
+  const { data, error } = await supabase
+    .from('pagos_anunciantes')
+    .select('*, campanas(nombre)')
+    .eq('anunciante_id', anunciante.id)
+    .order('created_at', { ascending: false });
+
+  if (error) return res.status(400).json({ error: error.message });
+  res.json(data ?? []);
+});
+
 // POST /api/pagos/checkout — crear sesión de pago para campaña
 router.post('/checkout', requireAuth, requireRole('anunciante'), async (req, res) => {
   const { campana_id } = req.body;

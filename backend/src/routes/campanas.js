@@ -60,6 +60,38 @@ router.post('/', requireAuth, requireRole('anunciante'), async (req, res) => {
   res.status(201).json(data);
 });
 
+// GET /api/campanas/:id — detalle de una campaña
+router.get('/:id', requireAuth, requireRole('anunciante'), async (req, res) => {
+  const { data: anunciante } = await supabase
+    .from('anunciantes')
+    .select('id')
+    .eq('user_id', req.user.id)
+    .single();
+
+  const { data, error } = await supabase
+    .from('campanas')
+    .select('*, campana_conductores(count)')
+    .eq('id', req.params.id)
+    .eq('anunciante_id', anunciante.id)
+    .single();
+
+  if (error || !data) return res.status(404).json({ error: 'Campaña no encontrada' });
+  res.json(data);
+});
+
+// GET /api/campanas/:id/km-logs — registros GPS para el mapa
+router.get('/:id/km-logs', requireAuth, requireRole('anunciante'), async (req, res) => {
+  const { data, error } = await supabase
+    .from('km_logs')
+    .select('id, lat_inicio, lng_inicio, lat_fin, lng_fin, km_recorridos, registrado_en, conductor_id')
+    .eq('campana_id', req.params.id)
+    .order('registrado_en', { ascending: false })
+    .limit(200);
+
+  if (error) return res.status(400).json({ error: error.message });
+  res.json(data ?? []);
+});
+
 // PATCH /api/campanas/:id/estado
 router.patch('/:id/estado', requireAuth, requireRole('anunciante', 'admin'), async (req, res) => {
   const { estado } = req.body;
